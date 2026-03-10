@@ -173,6 +173,15 @@ google-chrome \
 
 ### One-file setup script
 
+After creating the setup file, run these commands (replace the filename with the correct kiosk setup file name):
+
+```bash
+sed -i 's/
+$//' /home/kiosk/Téléchargements/setup-.sh
+chmod +x /home/kiosk/Téléchargements/setup-.sh
+bash /home/kiosk/Téléchargements/setup-.sh
+```
+
 ```bash
 #!/bin/bash
 
@@ -285,6 +294,15 @@ google-chrome \
 ```
 
 ### One-file setup script
+
+After creating the setup file, run these commands (replace the filename with the correct kiosk setup file name):
+
+```bash
+sed -i 's/
+$//' /home/kiosk/Téléchargements/setup-.sh
+chmod +x /home/kiosk/Téléchargements/setup-.sh
+bash /home/kiosk/Téléchargements/setup-.sh
+```
 
 ```bash
 #!/bin/bash
@@ -404,6 +422,15 @@ google-chrome \
 ```
 
 ### One-file setup script
+
+After creating the setup file, run these commands (replace the filename with the correct kiosk setup file name):
+
+```bash
+sed -i 's/
+$//' /home/kiosk/Téléchargements/setup-.sh
+chmod +x /home/kiosk/Téléchargements/setup-.sh
+bash /home/kiosk/Téléchargements/setup-.sh
+```
 
 ```bash
 #!/bin/bash
