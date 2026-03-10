@@ -171,6 +171,77 @@ google-chrome \
   "https://app-emea-we-dssprod-mycimar-flow-001.azurewebsites.net/login" &
 ```
 
+### One-file setup script
+
+```bash
+#!/bin/bash
+
+set -e
+
+echo "[1/7] Installing required packages..."
+sudo apt update
+sudo apt install -y xterm wget
+
+echo "[2/7] Installing Google Chrome..."
+cd /tmp
+wget -O google-chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+sudo apt install -y ./google-chrome.deb
+
+echo "[3/7] Creating startup.sh..."
+cat > /home/kiosk/Téléchargements/startup.sh <<'EOF'
+#!/bin/bash
+
+sleep 10
+
+chmod +x /home/kiosk/Téléchargements/CameraStream/CameraStream
+chmod +x /home/kiosk/Téléchargements/RfidParking/RfidParking
+
+echo "[1/3] Starting RfidParking..."
+xterm -title "RfidParking" -e bash -lc 'cd /home/kiosk/Téléchargements/RfidParking && exec ./RfidParking' &
+sleep 2
+
+echo "[2/3] Starting CameraStream..."
+xterm -title "CameraStream" -e bash -lc 'cd /home/kiosk/Téléchargements/CameraStream && exec ./CameraStream' &
+sleep 2
+
+echo "[3/3] Opening Chrome..."
+pkill -f chrome >/dev/null 2>&1
+sleep 2
+
+google-chrome \
+  --no-first-run \
+  --no-default-browser-check \
+  --disable-gpu \
+  --disable-software-rasterizer \
+  --kiosk \
+  --password-store=basic \
+  --user-data-dir=/home/kiosk/.chrome-kiosk \
+  "https://app-emea-we-dssprod-mycimar-flow-001.azurewebsites.net/login" &
+EOF
+
+echo "[4/7] Fixing startup.sh line endings and permissions..."
+sed -i 's/
+$//' /home/kiosk/Téléchargements/startup.sh
+chmod +x /home/kiosk/Téléchargements/startup.sh
+
+echo "[5/7] Ensuring executables are executable..."
+chmod +x /home/kiosk/Téléchargements/CameraStream/CameraStream || true
+chmod +x /home/kiosk/Téléchargements/RfidParking/RfidParking || true
+
+echo "[6/7] Creating autostart entry..."
+mkdir -p /home/kiosk/.config/autostart
+cat > /home/kiosk/.config/autostart/parking-kiosk.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Parking Kiosk Startup
+Exec=/bin/bash /home/kiosk/Téléchargements/startup.sh
+X-GNOME-Autostart-enabled=true
+Terminal=false
+EOF
+
+echo "[7/7] Done."
+```
+
 ---
 
 ## 2) Entry kiosk
@@ -213,31 +284,37 @@ google-chrome \
   "https://app-emea-we-dssprod-mycimar-flow-001.azurewebsites.net/login" &
 ```
 
----
-
-## 3) Exit kiosk
-
-### Executables
-
-* RFID: `RfidExit/RfidExit`
-* Weightbridge: `ExitWeighBridge/WeightStreamExit`
-
-### `startup.sh`
+### One-file setup script
 
 ```bash
 #!/bin/bash
 
+set -e
+
+echo "[1/7] Installing required packages..."
+sudo apt update
+sudo apt install -y xterm wget
+
+echo "[2/7] Installing Google Chrome..."
+cd /tmp
+wget -O google-chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+sudo apt install -y ./google-chrome.deb
+
+echo "[3/7] Creating startup.sh..."
+cat > /home/kiosk/Téléchargements/startup.sh <<'EOF'
+#!/bin/bash
+
 sleep 10
 
-chmod +x /home/kiosk/Téléchargements/RfidExit/RfidExit
-chmod +x /home/kiosk/Téléchargements/ExitWeighBridge/WeightStreamExit
+chmod +x /home/kiosk/Téléchargements/RfidEntry/RfidEntry
+chmod +x /home/kiosk/Téléchargements/WeightStreamEntry/WeightStreamEntry
 
-echo "[1/3] Starting RfidExit..."
-xterm -title "RfidExit" -e bash -lc 'cd /home/kiosk/Téléchargements/RfidExit && exec ./RfidExit' &
+echo "[1/3] Starting RfidEntry..."
+xterm -title "RfidEntry" -e bash -lc 'cd /home/kiosk/Téléchargements/RfidEntry && exec ./RfidEntry' &
 sleep 2
 
-echo "[2/3] Starting WeightStreamExit..."
-xterm -title "WeightStreamExit" -e bash -lc 'cd /home/kiosk/Téléchargements/ExitWeighBridge && exec ./WeightStreamExit' &
+echo "[2/3] Starting WeightStreamEntry..."
+xterm -title "WeightStreamEntry" -e bash -lc 'cd /home/kiosk/Téléchargements/WeightStreamEntry && exec ./WeightStreamEntry' &
 sleep 2
 
 echo "[3/3] Opening Chrome..."
@@ -253,6 +330,154 @@ google-chrome \
   --password-store=basic \
   --user-data-dir=/home/kiosk/.chrome-kiosk \
   "https://app-emea-we-dssprod-mycimar-flow-001.azurewebsites.net/login" &
+EOF
+
+echo "[4/7] Fixing startup.sh line endings and permissions..."
+sed -i 's/
+$//' /home/kiosk/Téléchargements/startup.sh
+chmod +x /home/kiosk/Téléchargements/startup.sh
+
+echo "[5/7] Ensuring executables are executable..."
+chmod +x /home/kiosk/Téléchargements/RfidEntry/RfidEntry || true
+chmod +x /home/kiosk/Téléchargements/WeightStreamEntry/WeightStreamEntry || true
+
+echo "[6/7] Creating autostart entry..."
+mkdir -p /home/kiosk/.config/autostart
+cat > /home/kiosk/.config/autostart/entry-kiosk.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Entry Kiosk Startup
+Exec=/bin/bash /home/kiosk/Téléchargements/startup.sh
+X-GNOME-Autostart-enabled=true
+Terminal=false
+EOF
+
+echo "[7/7] Done."
+```
+
+---
+
+## 3) Exit kiosk
+
+### Executables
+
+* RFID: `RfidExit/RfidExit`
+* Weightbridge: `ExitWeighBridge/WeightStreamExit`
+* Printer: `Prints/PrintProgram`
+
+### `startup.sh`
+
+```bash
+#!/bin/bash
+
+sleep 10
+
+chmod +x /home/kiosk/Téléchargements/RfidExit/RfidExit
+chmod +x /home/kiosk/Téléchargements/ExitWeighBridge/WeightStreamExit
+chmod +x /home/kiosk/Téléchargements/Prints/PrintProgram
+
+echo "[1/4] Starting RfidExit..."
+xterm -title "RfidExit" -e bash -lc 'cd /home/kiosk/Téléchargements/RfidExit && exec ./RfidExit' &
+sleep 2
+
+echo "[2/4] Starting WeightStreamExit..."
+xterm -title "WeightStreamExit" -e bash -lc 'cd /home/kiosk/Téléchargements/ExitWeighBridge && exec ./WeightStreamExit' &
+sleep 2
+
+echo "[3/4] Starting PrintProgram..."
+xterm -title "PrintProgram" -e bash -lc 'cd /home/kiosk/Téléchargements/Prints && exec ./PrintProgram' &
+sleep 2
+
+echo "[4/4] Opening Chrome..."
+pkill -f chrome >/dev/null 2>&1
+sleep 2
+
+google-chrome \
+  --no-first-run \
+  --no-default-browser-check \
+  --disable-gpu \
+  --disable-software-rasterizer \
+  --kiosk \
+  --password-store=basic \
+  --user-data-dir=/home/kiosk/.chrome-kiosk \
+  "https://app-emea-we-dssprod-mycimar-flow-001.azurewebsites.net/login" &
+```
+
+### One-file setup script
+
+```bash
+#!/bin/bash
+
+set -e
+
+echo "[1/7] Installing required packages..."
+sudo apt update
+sudo apt install -y xterm wget
+
+echo "[2/7] Installing Google Chrome..."
+cd /tmp
+wget -O google-chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+sudo apt install -y ./google-chrome.deb
+
+echo "[3/7] Creating startup.sh..."
+cat > /home/kiosk/Téléchargements/startup.sh <<'EOF'
+#!/bin/bash
+
+sleep 10
+
+chmod +x /home/kiosk/Téléchargements/RfidExit/RfidExit
+chmod +x /home/kiosk/Téléchargements/ExitWeighBridge/WeightStreamExit
+chmod +x /home/kiosk/Téléchargements/Prints/PrintProgram
+
+echo "[1/4] Starting RfidExit..."
+xterm -title "RfidExit" -e bash -lc 'cd /home/kiosk/Téléchargements/RfidExit && exec ./RfidExit' &
+sleep 2
+
+echo "[2/4] Starting WeightStreamExit..."
+xterm -title "WeightStreamExit" -e bash -lc 'cd /home/kiosk/Téléchargements/ExitWeighBridge && exec ./WeightStreamExit' &
+sleep 2
+
+echo "[3/4] Starting PrintProgram..."
+xterm -title "PrintProgram" -e bash -lc 'cd /home/kiosk/Téléchargements/Prints && exec ./PrintProgram' &
+sleep 2
+
+echo "[4/4] Opening Chrome..."
+pkill -f chrome >/dev/null 2>&1
+sleep 2
+
+google-chrome \
+  --no-first-run \
+  --no-default-browser-check \
+  --disable-gpu \
+  --disable-software-rasterizer \
+  --kiosk \
+  --password-store=basic \
+  --user-data-dir=/home/kiosk/.chrome-kiosk \
+  "https://app-emea-we-dssprod-mycimar-flow-001.azurewebsites.net/login" &
+EOF
+
+echo "[4/7] Fixing startup.sh line endings and permissions..."
+sed -i 's/
+$//' /home/kiosk/Téléchargements/startup.sh
+chmod +x /home/kiosk/Téléchargements/startup.sh
+
+echo "[5/7] Ensuring executables are executable..."
+chmod +x /home/kiosk/Téléchargements/RfidExit/RfidExit || true
+chmod +x /home/kiosk/Téléchargements/ExitWeighBridge/WeightStreamExit || true
+chmod +x /home/kiosk/Téléchargements/Prints/PrintProgram || true
+
+echo "[6/7] Creating autostart entry..."
+mkdir -p /home/kiosk/.config/autostart
+cat > /home/kiosk/.config/autostart/exit-kiosk.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Exit Kiosk Startup
+Exec=/bin/bash /home/kiosk/Téléchargements/startup.sh
+X-GNOME-Autostart-enabled=true
+Terminal=false
+EOF
+
+echo "[7/7] Done."
 ```
 
 ---
@@ -311,6 +536,79 @@ google-chrome \
   --password-store=basic \
   --user-data-dir=/home/kiosk/.chrome-kiosk \
   "https://app-emea-we-dssprod-mycimar-flow-001.azurewebsites.net/login" &
+```
+
+### One-file setup script template
+
+```bash
+#!/bin/bash
+
+set -e
+
+LINE=N
+
+echo "[1/7] Installing required packages..."
+sudo apt update
+sudo apt install -y xterm wget
+
+echo "[2/7] Installing Google Chrome..."
+cd /tmp
+wget -O google-chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+sudo apt install -y ./google-chrome.deb
+
+echo "[3/7] Creating startup.sh..."
+cat > /home/kiosk/Téléchargements/startup.sh <<EOF
+#!/bin/bash
+
+sleep 10
+
+chmod +x /home/kiosk/Téléchargements/SacRfidLigne${LINE}/SacRfid${LINE}
+chmod +x /home/kiosk/Téléchargements/SacAutomateLigne${LINE}/SacAutomate${LINE}
+
+echo "[1/3] Starting SacRfid${LINE}..."
+xterm -title "SacRfid${LINE}" -e bash -lc 'cd /home/kiosk/Téléchargements/SacRfidLigne${LINE} && exec ./SacRfid${LINE}' &
+sleep 2
+
+echo "[2/3] Starting SacAutomate${LINE}..."
+xterm -title "SacAutomate${LINE}" -e bash -lc 'cd /home/kiosk/Téléchargements/SacAutomateLigne${LINE} && exec ./SacAutomate${LINE}' &
+sleep 2
+
+echo "[3/3] Opening Chrome..."
+pkill -f chrome >/dev/null 2>&1
+sleep 2
+
+google-chrome \
+  --no-first-run \
+  --no-default-browser-check \
+  --disable-gpu \
+  --disable-software-rasterizer \
+  --kiosk \
+  --password-store=basic \
+  --user-data-dir=/home/kiosk/.chrome-kiosk \
+  "https://app-emea-we-dssprod-mycimar-flow-001.azurewebsites.net/login" &
+EOF
+
+echo "[4/7] Fixing startup.sh line endings and permissions..."
+sed -i 's/
+$//' /home/kiosk/Téléchargements/startup.sh
+chmod +x /home/kiosk/Téléchargements/startup.sh
+
+echo "[5/7] Ensuring executables are executable..."
+chmod +x /home/kiosk/Téléchargements/SacRfidLigne${LINE}/SacRfid${LINE} || true
+chmod +x /home/kiosk/Téléchargements/SacAutomateLigne${LINE}/SacAutomate${LINE} || true
+
+echo "[6/7] Creating autostart entry..."
+mkdir -p /home/kiosk/.config/autostart
+cat > /home/kiosk/.config/autostart/sac${LINE}.desktop <<EOF
+[Desktop Entry]
+Type=Application
+Name=SAC${LINE} Startup
+Exec=/bin/bash /home/kiosk/Téléchargements/startup.sh
+X-GNOME-Autostart-enabled=true
+Terminal=false
+EOF
+
+echo "[7/7] Done."
 ```
 
 ### Example substitutions
@@ -385,6 +683,79 @@ google-chrome \
   --password-store=basic \
   --user-data-dir=/home/kiosk/.chrome-kiosk \
   "https://app-emea-we-dssprod-mycimar-flow-001.azurewebsites.net/login" &
+```
+
+### One-file setup script template
+
+```bash
+#!/bin/bash
+
+set -e
+
+LINE=N
+
+echo "[1/7] Installing required packages..."
+sudo apt update
+sudo apt install -y xterm wget
+
+echo "[2/7] Installing Google Chrome..."
+cd /tmp
+wget -O google-chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+sudo apt install -y ./google-chrome.deb
+
+echo "[3/7] Creating startup.sh..."
+cat > /home/kiosk/Téléchargements/startup.sh <<EOF
+#!/bin/bash
+
+sleep 10
+
+chmod +x /home/kiosk/Téléchargements/RfidVracLigne${LINE}/RfidVracLigne${LINE}
+chmod +x /home/kiosk/Téléchargements/AutomateVracLigne${LINE}/AutomateVracLigne${LINE}
+
+echo "[1/3] Starting RfidVracLigne${LINE}..."
+xterm -title "RfidVracLigne${LINE}" -e bash -lc 'cd /home/kiosk/Téléchargements/RfidVracLigne${LINE} && exec ./RfidVracLigne${LINE}' &
+sleep 2
+
+echo "[2/3] Starting AutomateVracLigne${LINE}..."
+xterm -title "AutomateVracLigne${LINE}" -e bash -lc 'cd /home/kiosk/Téléchargements/AutomateVracLigne${LINE} && exec ./AutomateVracLigne${LINE}' &
+sleep 2
+
+echo "[3/3] Opening Chrome..."
+pkill -f chrome >/dev/null 2>&1
+sleep 2
+
+google-chrome \
+  --no-first-run \
+  --no-default-browser-check \
+  --disable-gpu \
+  --disable-software-rasterizer \
+  --kiosk \
+  --password-store=basic \
+  --user-data-dir=/home/kiosk/.chrome-kiosk \
+  "https://app-emea-we-dssprod-mycimar-flow-001.azurewebsites.net/login" &
+EOF
+
+echo "[4/7] Fixing startup.sh line endings and permissions..."
+sed -i 's/
+$//' /home/kiosk/Téléchargements/startup.sh
+chmod +x /home/kiosk/Téléchargements/startup.sh
+
+echo "[5/7] Ensuring executables are executable..."
+chmod +x /home/kiosk/Téléchargements/RfidVracLigne${LINE}/RfidVracLigne${LINE} || true
+chmod +x /home/kiosk/Téléchargements/AutomateVracLigne${LINE}/AutomateVracLigne${LINE} || true
+
+echo "[6/7] Creating autostart entry..."
+mkdir -p /home/kiosk/.config/autostart
+cat > /home/kiosk/.config/autostart/vrac${LINE}.desktop <<EOF
+[Desktop Entry]
+Type=Application
+Name=VRAC${LINE} Startup
+Exec=/bin/bash /home/kiosk/Téléchargements/startup.sh
+X-GNOME-Autostart-enabled=true
+Terminal=false
+EOF
+
+echo "[7/7] Done."
 ```
 
 ### Example substitutions
