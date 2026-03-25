@@ -74,7 +74,7 @@ Paste the kiosk-specific content from the sections below.
 If the file was copied from Windows, convert it:
 
 ```bash
-sed -i 's/\r$//' /home/kiosk/Téléchargements/startup.sh
+sed -i 's/$//'/home/kiosk/Téléchargements/startup.sh
 chmod +x /home/kiosk/Téléchargements/startup.sh
 ```
 
@@ -176,8 +176,7 @@ google-chrome \
 After creating the setup file, run these commands (replace the filename with the correct kiosk setup file name):
 
 ```bash
-sed -i 's/
-$//' /home/kiosk/Téléchargements/setup-.sh
+sed -i 's/$//'/home/kiosk/Téléchargements/setup-.sh
 chmod +x /home/kiosk/Téléchargements/setup-.sh
 bash /home/kiosk/Téléchargements/setup-.sh
 ```
@@ -229,8 +228,7 @@ google-chrome \
 EOF
 
 echo "[4/7] Fixing startup.sh line endings and permissions..."
-sed -i 's/
-$//' /home/kiosk/Téléchargements/startup.sh
+sed -i 's/$//'/home/kiosk/Téléchargements/startup.sh
 chmod +x /home/kiosk/Téléchargements/startup.sh
 
 echo "[5/7] Ensuring executables are executable..."
@@ -298,8 +296,7 @@ google-chrome \
 After creating the setup file, run these commands (replace the filename with the correct kiosk setup file name):
 
 ```bash
-sed -i 's/
-$//' /home/kiosk/Téléchargements/setup-.sh
+sed -i 's/$//'/home/kiosk/Téléchargements/setup-.sh
 chmod +x /home/kiosk/Téléchargements/setup-.sh
 bash /home/kiosk/Téléchargements/setup-.sh
 ```
@@ -351,8 +348,7 @@ google-chrome \
 EOF
 
 echo "[4/7] Fixing startup.sh line endings and permissions..."
-sed -i 's/
-$//' /home/kiosk/Téléchargements/startup.sh
+sed -i 's/$//'/home/kiosk/Téléchargements/startup.sh
 chmod +x /home/kiosk/Téléchargements/startup.sh
 
 echo "[5/7] Ensuring executables are executable..."
@@ -426,8 +422,7 @@ google-chrome \
 After creating the setup file, run these commands (replace the filename with the correct kiosk setup file name):
 
 ```bash
-sed -i 's/
-$//' /home/kiosk/Téléchargements/setup-.sh
+sed -i 's/$//'/home/kiosk/Téléchargements/setup-.sh
 chmod +x /home/kiosk/Téléchargements/setup-.sh
 bash /home/kiosk/Téléchargements/setup-.sh
 ```
@@ -484,8 +479,7 @@ google-chrome \
 EOF
 
 echo "[4/7] Fixing startup.sh line endings and permissions..."
-sed -i 's/
-$//' /home/kiosk/Téléchargements/startup.sh
+sed -i 's/$//' /home/kiosk/Téléchargements/startup.sh
 chmod +x /home/kiosk/Téléchargements/startup.sh
 
 echo "[5/7] Ensuring executables are executable..."
@@ -616,8 +610,7 @@ google-chrome \
 EOF
 
 echo "[4/7] Fixing startup.sh line endings and permissions..."
-sed -i 's/
-$//' /home/kiosk/Téléchargements/startup.sh
+sed -i 's/$//' /home/kiosk/Téléchargements/startup.sh
 chmod +x /home/kiosk/Téléchargements/startup.sh
 
 echo "[5/7] Ensuring executables are executable..."
@@ -763,8 +756,7 @@ google-chrome \
 EOF
 
 echo "[4/7] Fixing startup.sh line endings and permissions..."
-sed -i 's/
-$//' /home/kiosk/Téléchargements/startup.sh
+sed -i 's/$//' /home/kiosk/Téléchargements/startup.sh
 chmod +x /home/kiosk/Téléchargements/startup.sh
 
 echo "[5/7] Ensuring executables are executable..."
@@ -815,7 +807,7 @@ sudo apt install -y xterm
 The file has Windows line endings. Fix it:
 
 ```bash
-sed -i 's/\r$//' /home/kiosk/Téléchargements/startup.sh
+sed -i 's/\r$//'/home/kiosk/Téléchargements/startup.sh
 ```
 
 ## Chrome asks for password/keyring
